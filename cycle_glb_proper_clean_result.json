@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "source": "C:\\Users\\baral\\Unity Game\\Cycle_With_ADX_proper.glb",
+  "export_path": "C:\\Users\\baral\\Unity Game\\Cycle_With_ADX_proper_clean.glb",
+  "exists": true,
+  "size_bytes": 19115380,
+  "object": "TopTube_With_ADX",
+  "before": {
+    "vertices": 292180,
+    "edges": 309896,
+    "polygons": 106002
+  },
+  "after": {
+    "vertices": 292180,
+    "edges": 309896,
+    "polygons": 106002
+  },
+  "removed_vertices": 0,
+  "removed_edges": 0,
+  "removed_polygons": 0
+}
