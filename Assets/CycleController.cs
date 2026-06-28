@@ -14,6 +14,24 @@ public class CycleController : MonoBehaviour
 
     void Update()
     {
+        if (Cycleselectionbuttons.IsLobbyActive)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
         float moveInput = Input.GetAxis("Vertical");
         float targetSpeed = moveInput * speed;
         float speedChange = Mathf.Abs(targetSpeed) > Mathf.Abs(CurrentSpeed) ? acceleration : deceleration;
