@@ -49,6 +49,11 @@ public class CyclePedalAnimator : MonoBehaviour
     {
         if (rotatingParts == null || rotatingParts.Length == 0)
         {
+            ResolveRotatingParts();
+        }
+
+        if (rotatingParts == null || rotatingParts.Length == 0)
+        {
             pedalPivot = null;
             return;
         }
@@ -145,6 +150,33 @@ public class CyclePedalAnimator : MonoBehaviour
 
         levelParts = parts.ToArray();
         levelPartRotations = rotations.ToArray();   
+    }
+
+    private void ResolveRotatingParts()
+    {
+        Transform searchRoot = transform.Find("Visual");
+        if (searchRoot == null) searchRoot = transform;
+
+        System.Collections.Generic.List<Transform> parts = new System.Collections.Generic.List<Transform>();
+
+        foreach (Transform child in searchRoot.GetComponentsInChildren<Transform>(true))
+        {
+            Renderer r = child.GetComponent<Renderer>();
+            if (r == null) continue;
+
+            Vector3 localPos = transform.InverseTransformPoint(r.bounds.center);
+            if (Mathf.Abs(localPos.x) < 0.35f && localPos.y > 0.15f && localPos.y < 0.55f && Mathf.Abs(localPos.z) < 0.3f)
+            {
+                if (r.bounds.size.magnitude < 0.05f) continue;
+                parts.Add(child);
+            }
+        }
+
+        if (parts.Count > 0)
+        {
+            rotatingParts = parts.ToArray();
+            Debug.Log("[PedalAnimator] Auto-resolved " + parts.Count + " rotating parts for pedals.");
+        }
     }
 
     private void KeepLevelPartsUpright()

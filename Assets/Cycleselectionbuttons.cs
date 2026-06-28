@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using UnityEngine.SceneManagement;
 
 public class Cycleselectionbuttons : MonoBehaviour
 {
     [Header("Scene Settings")]
-    public string startSceneName = "SampleScene";
+    public string startSceneName = "GameScene";
+    public string gameplayObjectName = "Player-Cycle";
 
     private Color normalColor = new Color(0.02f, 0.08f, 0.13f, 0.78f);
     private Color hoverColor  = new Color(0.02f, 0.22f, 0.35f, 0.95f);
@@ -20,6 +20,8 @@ public class Cycleselectionbuttons : MonoBehaviour
 
     void Start()
     {
+        ResumeGameplay();
+        EnsureEventSystem();
         CreateBackButton();
         CreateStartButton();
 
@@ -32,10 +34,49 @@ public class Cycleselectionbuttons : MonoBehaviour
         CreateStandardBikeCard();
     }
 
+#if UNITY_EDITOR
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void ResumeEditorOnPlay()
+    {
+        UnityEditor.EditorApplication.isPaused = false;
+    }
+#endif
+
+    void ResumeGameplay()
+    {
+        Time.timeScale = 1f;
+
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPaused = false;
+#endif
+    }
+
     void OnRectTransformDimensionsChange()
     {
         if (backRect != null && startRect != null)
             UpdateButtonLayout();
+    }
+
+    void EnsureEventSystem()
+    {
+        // Ensure GraphicRaycaster exists on this Canvas
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas != null && GetComponent<GraphicRaycaster>() == null)
+        {
+            gameObject.AddComponent<GraphicRaycaster>();
+        }
+
+        // Ensure EventSystem exists in the scene
+        if (UnityEngine.EventSystems.EventSystem.current == null)
+        {
+            GameObject esObj = new GameObject("EventSystem");
+            esObj.AddComponent<UnityEngine.EventSystems.EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            esObj.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
+#else
+            esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+#endif
+        }
     }
 
     void UpdateButtonLayout()
@@ -362,8 +403,19 @@ public class Cycleselectionbuttons : MonoBehaviour
 
     public void StartGame()
     {
-        Debug.Log("START clicked");
-        SceneManager.LoadScene(startSceneName);
+        Debug.Log("START clicked - entering gameplay");
+        ResumeGameplay();
+
+        if (GameObject.Find(gameplayObjectName) != null)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(startSceneName))
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(startSceneName);
+        }
     }
 
     public void Back()
